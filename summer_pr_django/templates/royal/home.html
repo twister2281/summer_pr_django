@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Вход / регистрация{% endblock %}
+{% block content %}
+<h1>Кадровая служба королевства</h1>
+<div class="grid">
+  <div class="card">
+    <h2>Вход</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="login">
+      {{ login_form.as_p }}
+      <button type="submit">Войти</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Регистрация</h2>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="register">
+      {{ registration_form.as_p }}
+      <button type="submit">Зарегистрироваться</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Король{% endblock %}
+{% block content %}
+<h1>Личный кабинет короля</h1>
+<p>Подданные: {{ subject_count }}/{{ limit }}</p>
+<p>
+  {% if user.is_staff %}<a href="{% url 'export-logs' %}">Экспорт логов</a> | {% endif %}
+  <a href="{% url 'logout' %}">Выйти</a>
+</p>
+
+<div class="card">
+  <h2>Кандидаты</h2>
+  {% for attempt in attempts %}
+    <div class="card">
+      <h3>{{ attempt.subject.username }}</h3>
+      <p>Баллы: {{ attempt.score_percent }}%</p>
+      <p><a href="{% url 'attempt-detail' attempt.id %}">Просмотреть ответы</a></p>
+      <form method="post" action="{% url 'enroll-subject' attempt.id %}">
+        {% csrf_token %}
+        <button type="submit" {% if subject_count >= limit %}disabled{% endif %}>Зачислить</button>
+      </form>
+    </div>
+  {% empty %}
+    <p>Нет кандидатов.</p>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h2>Лог действий</h2>
+  {% for log in activity_logs %}
+    <p><strong>{{ log.get_action_display }}</strong> — {{ log.details }}</p>
+  {% empty %}
+    <p>Нет записей.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Подданный{% endblock %}
+{% block content %}
+<h1>Личный кабинет подданного</h1>
+<p>
+  {% if user.is_staff %}<a href="{% url 'export-logs' %}">Экспорт логов</a> | {% endif %}
+  <a href="{% url 'logout' %}">Выйти</a>
+</p>
+
+<div class="card">
+  <strong>Статус:</strong>
+  {% if enrollment %}
+    Зачислен. Король: {{ enrollment.king.get_full_name|default:enrollment.king.username }}
+  {% else %}
+    Не зачислен
+  {% endif %}
+</div>
+
+{% if not exam %}
+  <div class="card">
+    <h2>Испытание не настроено</h2>
+    <p>Королевское испытание ещё не создано в админке.</p>
+  </div>
+{% elif passed_attempt %}
+  <div class="card">
+    <h2>Испытание пройдено</h2>
+    <p>Баллы: {{ passed_attempt.score_percent }}%</p>
+  </div>
+{% elif form %}
+  <div class="card">
+    <h2>Испытание</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Отправить ответы</button>
+    </form>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h2>Последняя попытка</h2>
+  {% if latest_attempt %}
+    <p>Баллы: {{ latest_attempt.score_percent }}% / Пройдено: {{ latest_attempt.is_passed|yesno:"Да,Нет" }}</p>
+  {% else %}
+    <p>Пока нет попыток.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Уведомления</h2>
+  {% for note in notifications %}
+    <p><strong>{{ note.title }}</strong><br>{{ note.body }}</p>
+  {% empty %}
+    <p>Нет уведомлений.</p>
+  {% endfor %}
+</div>
+{% endblock %}
